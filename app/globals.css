@@ -1,0 +1,190 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    :root {
+        /* ── Accent — deep navy blue, overridden by ThemeContext ── */
+        --theme-primary:    #3B4FE8;
+        --theme-primary-10: color-mix(in srgb, var(--theme-primary) 10%, transparent);
+        --theme-primary-20: color-mix(in srgb, var(--theme-primary) 20%, transparent);
+        --theme-primary-30: color-mix(in srgb, var(--theme-primary) 30%, transparent);
+
+        /* ── Light surfaces ── */
+        --bg-base:      #f1f5f9;
+        --bg-surface:   #ffffff;
+        --bg-card:      #ffffff;
+        --bg-hover:     #f8fafc;
+        --bg-active:    #f1f5f9;
+
+        /* ── Text ── */
+        --text-primary:   #0f172a;
+        --text-secondary: #475569;
+        --text-muted:     #94a3b8;
+        --text-faint:     #cbd5e1;
+
+        /* ── Borders ── */
+        --border-base:   #e2e8f0;
+        --border-subtle: #f1f5f9;
+        --border-strong: #cbd5e1;
+
+        /* ── Status ── */
+        --color-success: #059669;
+        --color-error:   #dc2626;
+        --color-warning: #d97706;
+        --color-info:    #2563eb;
+    }
+
+    html, body {
+        background-color: var(--bg-base);
+        color: var(--text-primary);
+        @apply font-body antialiased;
+        scroll-padding-top: 6rem; /* 24 * 0.25rem = 96px for navbar */
+    }
+
+    h1, h2, h3, h4, h5, h6 { @apply font-sans; }
+
+    *, *::before, *::after {
+        transition-property: background-color, border-color, color, box-shadow;
+        transition-duration: 200ms;
+        transition-timing-function: ease;
+    }
+
+    ::-webkit-scrollbar       { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: var(--bg-base); }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--text-muted); }
+}
+
+@layer components {
+    /* ── Theme accent ── */
+    .theme-bg        { background-color: var(--theme-primary); }
+    .theme-text      { color: var(--theme-primary); }
+    .theme-border    { border-color: var(--theme-primary); }
+    .theme-bg-10     { background-color: var(--theme-primary-10); }
+    .theme-bg-20     { background-color: var(--theme-primary-20); }
+    .theme-border-30 { border-color: var(--theme-primary-30); }
+    .theme-shadow    { box-shadow: 0 8px 40px var(--theme-primary-20); }
+    .theme-gradient  {
+        background: linear-gradient(
+            135deg,
+            var(--theme-primary),
+            color-mix(in srgb, var(--theme-primary) 60%, #7c3aed)
+        );
+    }
+
+    /* ── Surfaces ── */
+    .bg-base    { background-color: var(--bg-base) !important; }
+    .bg-surface { background-color: var(--bg-surface) !important; }
+    .bg-card    { background-color: var(--bg-card) !important; }
+    .bg-hover   { background-color: var(--bg-hover) !important; }
+    .bg-active  { background-color: var(--bg-active) !important; }
+
+    /* ── Text ── */
+    .t-primary   { color: var(--text-primary); }
+    .t-secondary { color: var(--text-secondary); }
+    .t-muted     { color: var(--text-muted); }
+    .t-faint     { color: var(--text-faint); }
+
+    /* ── Borders ── */
+    .b-base   { border-color: var(--border-base); }
+    .b-subtle { border-color: var(--border-subtle); }
+    .b-strong { border-color: var(--border-strong); }
+
+    /* ── Input ── */
+    .input-base {
+        background-color: var(--bg-hover);
+        border: 1px solid var(--border-base);
+        color: var(--text-primary);
+        border-radius: 1rem;
+        padding: 0.875rem 1.25rem;
+        font-size: 0.875rem;
+        font-weight: 600;
+        width: 100%;
+    }
+    .input-base::placeholder { color: var(--text-muted); }
+    .input-base:focus {
+        outline: none;
+        border-color: var(--theme-primary-30);
+        box-shadow: 0 0 0 3px var(--theme-primary-10);
+    }
+    .input-error {
+        border-color: rgba(220,38,38,0.5) !important;
+        box-shadow: 0 0 0 3px rgba(220,38,38,0.1) !important;
+    }
+
+    /* ── Buttons ── */
+    .btn-primary {
+        background-color: var(--theme-primary);
+        color: #fff;
+        font-weight: 800;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        padding: 0.875rem 2rem;
+        border-radius: 1rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        transition: opacity 150ms;
+    }
+    .btn-primary:hover    { opacity: 0.88; }
+    .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-ghost {
+        background-color: var(--bg-hover);
+        border: 1px solid var(--border-base);
+        color: var(--text-primary);
+        font-weight: 800;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.1em;
+        padding: 0.875rem 2rem;
+        border-radius: 1rem;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        cursor: pointer;
+        transition: background-color 150ms;
+    }
+    .btn-ghost:hover { background-color: var(--bg-active); }
+
+    /* ── Spinner ── */
+    .spinner {
+        width: 1.25rem;
+        height: 1.25rem;
+        border: 3px solid var(--theme-primary-30);
+        border-top-color: var(--theme-primary);
+        border-radius: 9999px;
+        animation: spin 0.7s linear infinite;
+        display: inline-block;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Badges ── */
+    .badge-theme {
+        background-color: var(--theme-primary-10);
+        color: var(--theme-primary);
+        border: 1px solid var(--theme-primary-30);
+        font-size: 0.625rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        padding: 0.2rem 0.6rem;
+        border-radius: 9999px;
+    }
+    .badge-success {
+        background-color: rgba(5,150,105,0.1);
+        color: #059669;
+        border: 1px solid rgba(5,150,105,0.2);
+        font-size: 0.625rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.15em;
+        padding: 0.2rem 0.6rem;
+        border-radius: 9999px;
+    }
+}

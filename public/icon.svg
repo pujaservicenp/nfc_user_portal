@@ -1,0 +1,13 @@
+<svg width="512" height="512" viewBox="0 0 512 512" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="512" height="512" rx="64" fill="url(#gradient0_linear_1_1)"/>
+<path d="M256 128C87.0371 128 24 215.037 24 304V432C16.6863 432 0 448.686 0 456C0 488.332 24.668 513 57 513H454C486.332 513 511 488.332 511 456C511 448.686 494.314 432 487 432V304C487 215.037 423.963 128 256 128Z" fill="white"/>
+<circle cx="256" cy="192" r="64" fill="#6366F1"/>
+<path d="M152 368C152 322.98 187.98 288 233 288H279C324.02 288 360 322.98 360 368V400H152V368Z" fill="#6366F1"/>
+<circle cx="336" cy="224" r="32" fill="#10B981"/>
+<defs>
+<linearGradient id="gradient0_linear_1_1" x1="256" y1="0" x2="256" y2="512" gradientUnits="userSpaceOnUse">
+<stop stop-color="#6366F1"/>
+<stop offset="1" stop-color="#4379F4"/>
+</linearGradient>
+</defs>
+</svg>
