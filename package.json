@@ -2,6 +2,9 @@
   "name": "nfc-connect-nextjs",
   "private": true,
   "version": "0.0.0",
+  "engines": {
+    "node": "24.x"
+  },
   "scripts": {
     "dev": "next dev -p 3001",
     "build": "next build",
