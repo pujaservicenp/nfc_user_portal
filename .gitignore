@@ -9,6 +9,8 @@ coverage/
 .next
 
 
+
+
 # PWA files
 **/public/sw.js
 **/public/workbox-*.js
