@@ -66,10 +66,7 @@ export const PROFILE_DESIGN_THEMES = [
   // 'kevin-mono',
   // 'bertha-classic',
   // 'professional-wave',
-  'classic-gradient',
-  'modern-dark',
   'glassmorphism',
-  'creative-curve',
 ];
 
 // Error Messages

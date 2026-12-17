@@ -8,13 +8,21 @@ import { PROFILE_DESIGNS, PROFILE_DESIGN_BY_THEME_ID } from "./profile-designs";
 
 const STORAGE_KEY = "growsnap_profile_design";
 const CHANGE_EVENT = "growsnap-profile-design-change";
-const DEFAULT_DESIGN = PROFILE_DESIGNS[0]?.id;
+const DEFAULT_DESIGN = "coral-bloom";
 const CATEGORIES = ["All", "Professional", "Modern", "Creative", "Minimal", "Premium"];
 const STYLE_META = {
-  "classic-gradient": { category: "Creative", colors: ["#9b8cff", "#4167ee", "#f3f5ff"], light: true },
-  "modern-dark": { category: "Modern", colors: ["#253676", "#101636", "#17152c"] },
+  "executive-dark": { category: "Professional", colors: ["#4b65a3", "#24345c", "#eef2f8"], light: true },
+  "luxury-black-gold": { category: "Premium", colors: ["#4b65a3", "#24345c", "#eef2f8"], light: true },
+  "digital-identity": { category: "Modern", colors: ["#4b65a3", "#24345c", "#eef2f8"], light: true },
+  "futuristic-interface": { category: "Modern", colors: ["#4b65a3", "#24345c", "#eef2f8"], light: true },
+  "abstract-geometry": { category: "Creative", colors: ["#4b65a3", "#24345c", "#eef2f8"], light: true },
+  "portfolio-showcase": { category: "Creative", colors: ["#4b65a3", "#24345c", "#eef2f8"], light: true },
+  "vibrant-gradient": { category: "Creative", colors: ["#4b65a3", "#24345c", "#eef2f8"], light: true },
+  "scandinavian-minimal": { category: "Minimal", colors: ["#4b65a3", "#24345c", "#eef2f8"], light: true },
+  "soft-pastel": { category: "Minimal", colors: ["#4b65a3", "#24345c", "#eef2f8"], light: true },
+  "modern-monochrome": { category: "Minimal", colors: ["#4b65a3", "#24345c", "#eef2f8"], light: true },
+  "elegant-beige": { category: "Minimal", colors: ["#4b65a3", "#24345c", "#eef2f8"], light: true },
   "glassmorphism": { category: "Modern", colors: ["#ead3ff", "#898be0", "#d6efff"], light: true },
-  "creative-curve": { category: "Creative", colors: ["#a590ff", "#4a62ed", "#eff5ff"], light: true },
   "neon-lime": { category: "Professional", colors: ["#00a9ff", "#113aa9", "#05142f"] },
   "cosmic-purple": { category: "Premium", colors: ["#d642e8", "#6548ee", "#110922"] },
   "coral-bloom": { category: "Creative", colors: ["#ff7289", "#ffad79", "#fff0ed"], light: true },
@@ -40,19 +48,19 @@ function designFromSettings(settings, themes) {
   return matched?.id || PROFILE_DESIGN_BY_THEME_ID[themeId]?.id || null;
 }
 
-function ThemeThumbnail({ design, selected, profileData, disabled, onSelect }) {
-  const meta = STYLE_META[design.id] || STYLE_META["modern-dark"];
+function ThemeThumbnail({ design, selected, profileData, disabled, onSelect, showQr }) {
+  const meta = STYLE_META[design.id] || STYLE_META["coral-bloom"];
   const slug = profileData?.username || profileData?.slug || profileData?.id;
-  const url = slug ? `/${encodeURIComponent(slug)}?dashboardPreview=true&design=${encodeURIComponent(design.id)}` : null;
+  const url = slug ? `/${encodeURIComponent(slug)}?dashboardPreview=true&previewSource=dashboard&design=${encodeURIComponent(design.id)}&qr=${showQr ? "1" : "0"}` : null;
   return <div className="group min-w-0">
     <div className={`relative aspect-[0.60] overflow-hidden rounded-xl border-2 transition-all ${selected ? "border-[#1c5eff] shadow-[0_5px_18px_rgba(41,91,255,.3)]" : "border-transparent group-hover:border-[#9db6fb]"}`} style={{ backgroundColor: meta.colors[2] }}>
-      <div className="pointer-events-none absolute inset-0 flex" aria-hidden="true"><FittedPreview url={url} title={`${design.name} thumbnail`} interactive={false}/></div>
+      <div className="pointer-events-none absolute inset-0 flex" aria-hidden="true"><FittedPreview url={url} title={`${design.name} thumbnail`} interactive={false} profileData={profileData}/></div>
       <button type="button" onClick={() => onSelect(design)} disabled={disabled} aria-pressed={selected} aria-label={`${design.name}${selected ? ", selected" : ""}`} className="absolute inset-0 z-10 rounded-lg disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-white"><span className={`absolute right-1.5 top-1.5 grid h-4 w-4 place-items-center rounded-full border ${selected ? "border-white bg-blue-600 text-white" : "border-white/70 bg-black/20"}`}>{selected && <Check size={10}/>}</span></button>
     </div><span className="mt-1.5 flex items-center justify-center gap-1 truncate text-[10px] font-semibold text-[#28365b] sm:text-xs"><span className="h-1.5 w-1.5 shrink-0 rounded-full" style={{backgroundColor: meta.colors[0]}}/><span className="truncate">{design.name}</span></span>
   </div>;
 }
 
-function FittedPreview({ url, title, interactive = true }) {
+function FittedPreview({ url, title, interactive = true, profileData }) {
   const containerRef = useRef(null);
   const frameRef = useRef(null);
   const contentObserver = useRef(null);
@@ -74,13 +82,26 @@ function FittedPreview({ url, title, interactive = true }) {
     setContentHeight(1000);
   }, [url]);
 
+  useEffect(() => {
+    if (!url || !profileData) return;
+    const sendProfile = () => frameRef.current?.contentWindow?.postMessage(
+      { type: "growsnap-preview-profile", profile: profileData }, window.location.origin
+    );
+    const onMessage = (event) => {
+      if (event.origin === window.location.origin && event.source === frameRef.current?.contentWindow && event.data?.type === "growsnap-preview-ready") sendProfile();
+    };
+    window.addEventListener("message", onMessage);
+    sendProfile();
+    return () => window.removeEventListener("message", onMessage);
+  }, [url, profileData]);
+
   const measureFrame = () => {
     contentObserver.current?.disconnect();
     try {
       const document = frameRef.current?.contentDocument;
       if (!document?.body) return;
       const style = document.createElement("style");
-      style.textContent = "html, body { min-height: 0 !important; height: auto !important; } .min-h-screen, .min-h-\\[100dvh\\] { min-height: 0 !important; }";
+      style.textContent = "html, body { min-height: 0 !important; height: auto !important; } .min-h-screen, .min-h-\\[100dvh\\], .imported-card-page, .imported-card-frame { min-height: 0 !important; }";
       document.head.appendChild(style);
       const measure = () => setContentHeight(Math.max(400, Math.ceil(document.body.getBoundingClientRect().height)));
       measure();
@@ -92,24 +113,34 @@ function FittedPreview({ url, title, interactive = true }) {
     }
   };
 
-  const scale = Math.min(space.width / 400 || 1, space.height / contentHeight || 1, 1);
+  // Thumbnails fit the entire card. The live preview keeps a stable phone width
+  // and lets the iframe scroll naturally only when its content exceeds the viewport.
+  const widthScale = Math.min(space.width / 400 || 1, 1);
+  const scale = interactive ? widthScale : Math.min(widthScale, space.height / contentHeight || 1);
+  const frameHeight = interactive ? (space.height || 400) / scale : contentHeight;
   return <div ref={containerRef} className="relative min-h-0 w-full flex-1 overflow-hidden" aria-label="Fitted profile preview">
-    {url ? <iframe ref={frameRef} key={url} src={url} title={title} onLoad={measureFrame} scrolling="no" tabIndex={interactive ? undefined : -1} className="absolute left-1/2 top-1/2 border-0 bg-white shadow-[0_20px_55px_rgba(20,38,91,.35)]" style={{ width: 400, height: contentHeight, transform: `translate(-50%, -50%) scale(${scale})`, transformOrigin: "center", borderRadius: 25 }} loading="lazy"/> : <div className="grid h-full place-items-center px-5 text-center text-sm text-slate-500"><div><LayoutGrid className="mx-auto mb-2"/>Profile preview appears when your profile loads.</div></div>}
+    {url ? <iframe ref={frameRef} key={url} src={url} title={title} onLoad={interactive ? undefined : measureFrame} scrolling={interactive ? "auto" : "no"} tabIndex={interactive ? undefined : -1} className="absolute left-1/2 top-1/2 border-0 bg-white shadow-[0_20px_55px_rgba(20,38,91,.35)]" style={{ width: 400, height: frameHeight, transform: `translate(-50%, -50%) scale(${scale})`, transformOrigin: "center", borderRadius: 25 }} loading="lazy"/> : <div className="grid h-full place-items-center px-5 text-center text-sm text-slate-500"><div><LayoutGrid className="mx-auto mb-2"/>Profile preview appears when your profile loads.</div></div>}
   </div>;
 }
 
-export default function ProfileDesignTab({ settings, settingsLoading, updateSettings, isUpdating, profileData }) {
+export default function ProfileDesignTab({ settings, settingsLoading, updateSettings, isUpdating, profileData, nodes }) {
+  const previewProfile = useMemo(() => profileData && ({
+    ...profileData,
+    ecosystem_nodes: nodes ?? profileData.ecosystem_nodes,
+  }), [profileData, nodes]);
   const { themes, isLoading: themesLoading, isError: themesError } = useGetThemes();
   const [selectedDesign, setSelectedDesign] = useState(settings?.profile_design_id || DEFAULT_DESIGN);
   const [category, setCategory] = useState("All");
   const [previewBackdrop, setPreviewBackdrop] = useState("light");
   const [saving, setSaving] = useState(false);
+  const [showQr, setShowQr] = useState(settings?.show_qr_on_card !== false);
+  useEffect(() => setShowQr(settings?.show_qr_on_card !== false), [settings?.show_qr_on_card]);
   const selectionInFlight = useRef(false);
   const settingsDesignId = settings?.profile_design_id;
   const settingsThemeId = settings?.themes_id ?? settings?.theme_id;
-  const selected = PROFILE_DESIGNS.find((design) => design.id === selectedDesign) || PROFILE_DESIGNS[0];
+  const selected = PROFILE_DESIGNS.find((design) => design.id === selectedDesign) || PROFILE_DESIGNS.find((design) => design.id === DEFAULT_DESIGN);
   const slug = profileData?.username || profileData?.slug || profileData?.id;
-  const previewUrl = slug ? `/${encodeURIComponent(slug)}?dashboardPreview=true&design=${encodeURIComponent(selectedDesign)}` : null;
+  const previewUrl = slug ? `/${encodeURIComponent(slug)}?dashboardPreview=true&previewSource=dashboard&design=${encodeURIComponent(selectedDesign)}&qr=${showQr ? "1" : "0"}` : null;
   const filtered = useMemo(() => PROFILE_DESIGNS.filter((design) => category === "All" || STYLE_META[design.id]?.category === category), [category]);
 
   useEffect(() => {
@@ -139,15 +170,23 @@ export default function ProfileDesignTab({ settings, settingsLoading, updateSett
     } finally { selectionInFlight.current = false; setSaving(false); }
   };
 
+  const toggleQr = async () => {
+    const previous = showQr; setShowQr(!previous); setSaving(true);
+    try { await updateSettings({ show_qr_on_card: !previous }); }
+    catch (error) { setShowQr(previous); toast.error(error?.message || "Failed to update QR visibility"); }
+    finally { setSaving(false); }
+  };
+
   return <section className="overflow-hidden rounded-[28px] border border-[#e1e7fa] bg-[#f7f9ff] text-[#162149] shadow-[0_18px_65px_rgba(38,65,144,.09)] lg:h-[calc(100dvh-10rem)] lg:min-h-[420px]">
     <div className="grid lg:h-full lg:grid-cols-2">
       <div className="flex min-h-0 min-w-0 flex-col p-4 sm:p-6"><div className="flex items-start gap-3"><span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-blue-600 to-violet-600 text-white"><Palette size={18}/></span><div><h2 className="text-lg font-extrabold tracking-tight text-[#15204c]">Choose Your Theme</h2><p className="mt-0.5 text-xs text-[#7583a3]">Pick a theme that matches your style and personality.</p></div></div>
+        <button type="button" onClick={toggleQr} disabled={saving || isUpdating || settingsLoading} aria-pressed={showQr} className="mt-4 self-start rounded-full border border-blue-300 bg-white px-3 py-1.5 text-xs font-semibold disabled:opacity-50">QR on Card: {showQr ? "On" : "Off"}</button>
         <div className="mt-5 flex gap-1.5 overflow-x-auto pb-2" aria-label="Theme categories">{CATEGORIES.map((item) => <button key={item} type="button" onClick={() => setCategory(item)} aria-pressed={category === item} className={`shrink-0 rounded-full px-3 py-1.5 text-[11px] font-semibold transition ${category === item ? "bg-gradient-to-r from-blue-600 to-violet-600 text-white shadow-sm" : "bg-[#e8edf9] text-[#52618a] hover:bg-[#dce5fa]"}`}>{item}</button>)}</div>
         {themesLoading && <p className="mt-2 text-xs text-[#7583a3]">Loading available themes…</p>}{themesError && <p role="alert" className="mt-2 text-xs text-red-700">Could not load themes. Please try again.</p>}{saving && <p role="status" className="mt-2 text-xs text-blue-700">Saving your theme…</p>}
-        {settingsLoading ? <div className="grid min-h-48 place-items-center text-sm text-[#7583a3]">Loading your settings…</div> : <div className="mt-3 grid max-h-[55vh] grid-cols-2 content-start gap-x-2 gap-y-4 overflow-y-auto pr-1 sm:grid-cols-3 sm:gap-x-3 lg:max-h-none lg:min-h-0 lg:flex-1" role="group" aria-label="Choose a theme" tabIndex={0}>{filtered.map((design) => <ThemeThumbnail key={design.id} design={design} selected={selectedDesign === design.id} profileData={profileData} disabled={isUpdating || saving || themesLoading || themesError} onSelect={selectDesign}/>)}</div>}
+        {settingsLoading ? <div className="grid min-h-48 place-items-center text-sm text-[#7583a3]">Loading your settings…</div> : <div className="mt-3 grid max-h-[55vh] grid-cols-2 content-start gap-x-2 gap-y-4 overflow-y-auto pr-1 sm:grid-cols-3 sm:gap-x-3 lg:max-h-none lg:min-h-0 lg:flex-1" role="group" aria-label="Choose a theme" tabIndex={0}>{filtered.map((design) => <ThemeThumbnail key={design.id} design={design} selected={selectedDesign === design.id} profileData={previewProfile} showQr={showQr} disabled={isUpdating || saving || themesLoading || themesError} onSelect={selectDesign}/>)}</div>}
       </div>
       <div className={`relative flex h-[min(75dvh,760px)] min-h-[360px] min-w-0 flex-col overflow-hidden p-4 sm:p-6 lg:h-full ${previewBackdrop === "light" ? "bg-[#dfe9ff]" : "bg-[#111a35]"}`}><div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(124,164,255,.45),transparent_52%),radial-gradient(ellipse_at_bottom_left,rgba(143,116,255,.35),transparent_48%)]"/><div className="relative flex shrink-0 items-center justify-between gap-3"><div className={`flex items-center gap-2 text-xs font-bold ${previewBackdrop === "light" ? "text-[#182652]" : "text-white"}`}><Eye size={16}/>Live Preview</div><div className="flex rounded-full bg-white/40 p-0.5" aria-label="Preview background"><button type="button" onClick={() => setPreviewBackdrop("light")} aria-pressed={previewBackdrop === "light"} className={`flex items-center gap-1 rounded-full px-3 py-1 text-[10px] font-bold ${previewBackdrop === "light" ? "bg-white text-blue-700 shadow-sm" : "text-slate-700"}`}><Sun size={12}/>Light</button><button type="button" onClick={() => setPreviewBackdrop("dark")} aria-pressed={previewBackdrop === "dark"} className={`flex items-center gap-1 rounded-full px-3 py-1 text-[10px] font-bold ${previewBackdrop === "dark" ? "bg-[#1e2c50] text-white shadow-sm" : "text-slate-700"}`}><Moon size={12}/>Dark</button></div></div>
-        <FittedPreview url={previewUrl} title={`${selected?.name || "Profile"} live preview`}/><p className={`relative shrink-0 text-center text-xs ${previewBackdrop === "light" ? "text-[#54648c]" : "text-slate-300"}`}>{selected?.name} · Preview background only</p>
+        <FittedPreview url={previewUrl} title={`${selected?.name || "Profile"} live preview`} profileData={previewProfile}/><p className={`relative shrink-0 text-center text-xs ${previewBackdrop === "light" ? "text-[#54648c]" : "text-slate-300"}`}>{selected?.name} · Preview background only</p>
       </div>
     </div>
   </section>;

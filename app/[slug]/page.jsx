@@ -28,20 +28,9 @@ import { useGetPublicProfile } from "@/src/api/profile";
 // import { BerthaClassicComponent } from "../../p/[slug]/Themes/BerthaClassic/BerthaClassicComponent";
 // import { ProfessionalWaveComponent } from "../../p/[slug]/Themes/ProfessionalWave/ProfessionalWaveComponent";
 // New Themes
-const ClassicGradientComponent = dynamic(
-  () => import("../p/[slug]/Themes/Classic Gradient/ClassicGradientComponent"),
-  { ssr: false }
-);
-const ModernDarkComponent = dynamic(
-  () => import("../p/[slug]/Themes/ModernDark/ModernDarkComponent"),
-  { ssr: false }
-);
+const ImportedCard = dynamic(() => import("@/components/card-templates/ImportedCard"), { ssr: false });
 const GlassmorphismComponent = dynamic(
   () => import("../p/[slug]/Themes/GlassMorphism/GlassMorphismComponent"),
-  { ssr: false }
-);
-const CreativeCurveComponent = dynamic(
-  () => import("../p/[slug]/Themes/CreativeCurve/CreativeCurveComponent"),
   { ssr: false }
 );
 const NeonLimeComponent = dynamic(
@@ -59,7 +48,8 @@ import "@fortawesome/fontawesome-free/css/all.min.css";
 const PROFILE_DESIGN_STORAGE_KEY = "growsnap_profile_design";
 const PROFILE_DESIGN_CHANGE_EVENT = "growsnap-profile-design-change";
 const IMAGE_BASE = "https://growsnapapi.walkershive.com.np/";
-const DEFAULT_DESIGN_THEME = "modern-dark";
+const DEFAULT_DESIGN_THEME = "coral-bloom";
+const IMPORTED_DESIGNS = ["executive-dark", "luxury-black-gold", "digital-identity", "futuristic-interface", "abstract-geometry", "portfolio-showcase", "vibrant-gradient", "scandinavian-minimal", "soft-pastel", "modern-monochrome", "elegant-beige"];
 
 const SUPPORTED_PROFILE_DESIGNS = [
   // "sophia-wave", "lucy-diamond",
@@ -69,16 +59,14 @@ const SUPPORTED_PROFILE_DESIGNS = [
   // "neo-glass",
   // "minimal-black",
   // ── New themes ──
-  "classic-gradient",
-  "modern-dark",
   "glassmorphism",
-  "creative-curve",
   "neon-lime",
   "cosmic-purple",
   "coral-bloom",
   "mountain-blue",
   "lavender-garden",
   "teal-pulse",
+  ...IMPORTED_DESIGNS,
 ];
 
 const DESIGN_CATALOG = [
@@ -90,32 +78,27 @@ const DESIGN_CATALOG = [
   // { id: "neo-glass",          name: "Neo Glass" },
   // { id: "minimal-black",      name: "Minimal Black" },
   // ── New themes ──
-  { id: "classic-gradient", name: "Classic Gradient" },
-  { id: "modern-dark", name: "Modern Dark" },
   { id: "glassmorphism", name: "Glassmorphism" },
-  { id: "creative-curve", name: "Creative Curve" },
   { id: "neon-lime", name: "Ocean Glow" },
   { id: "cosmic-purple", name: "Cosmic Purple" },
   { id: "coral-bloom", name: "Coral Bloom" },
   { id: "mountain-blue", name: "Mountain Blue" },
   { id: "lavender-garden", name: "Lavender Garden" },
   { id: "teal-pulse", name: "Teal Pulse" },
+  { id: "executive-dark", name: "Executive Dark" },
+  { id: "luxury-black-gold", name: "Luxury Black & Gold" },
+  { id: "digital-identity", name: "Digital Identity" },
+  { id: "futuristic-interface", name: "Futuristic Interface" },
+  { id: "abstract-geometry", name: "Abstract Geometry" },
+  { id: "portfolio-showcase", name: "Portfolio Showcase" },
+  { id: "vibrant-gradient", name: "Vibrant Gradient" },
+  { id: "scandinavian-minimal", name: "Scandinavian Minimal" },
+  { id: "soft-pastel", name: "Soft Pastel" },
+  { id: "modern-monochrome", name: "Modern Monochrome" },
+  { id: "elegant-beige", name: "Elegant Beige" },
 ];
 
-const THEME_ID_TO_DESIGN_ID = {
-  // "1": "sophia-wave",
-  // "2": "lucy-diamond",
-  // "1": "kevin-mono",
-  // "2": "bertha-classic",
-  // "3": "professional-wave",
-  // "4": "minimal-black",
-  // "5": "neo-glass",
-  // ── New themes ──
-  6: "classic-gradient",
-  7: "modern-dark",
-  8: "glassmorphism",
-  9: "creative-curve",
-};
+const THEME_ID_TO_DESIGN_ID = {};
 
 const isSupportedDesignId = (value) =>
   SUPPORTED_PROFILE_DESIGNS.includes(String(value || ""));
@@ -197,6 +180,30 @@ export default function Profile() {
   const isPreview = searchParams?.get("preview") === "true";
   const isDashboardPreview = searchParams?.get("dashboardPreview") === "true";
   const requestedDesign = searchParams?.get("design");
+  const useDashboardProfile = isDashboardPreview && searchParams?.get("previewSource") === "dashboard";
+  const [dashboardProfile, setDashboardProfile] = useState(null);
+  const [previewFallback, setPreviewFallback] = useState(false);
+
+  useEffect(() => {
+    if (!useDashboardProfile || window.parent === window) {
+      setPreviewFallback(true);
+      return;
+    }
+    setDashboardProfile(null);
+    setPreviewFallback(false);
+    let timeout;
+    const receiveProfile = (event) => {
+      if (event.origin !== window.location.origin || event.source !== window.parent || event.data?.type !== "growsnap-preview-profile") return;
+      const profile = event.data.profile;
+      if (!profile || ![profile.username, profile.slug, String(profile.id)].some(value => String(value || "") === String(slug))) return;
+      window.clearTimeout(timeout);
+      setDashboardProfile(profile);
+    };
+    window.addEventListener("message", receiveProfile);
+    window.parent.postMessage({ type: "growsnap-preview-ready" }, window.location.origin);
+    timeout = window.setTimeout(() => setPreviewFallback(true), 3000);
+    return () => { window.removeEventListener("message", receiveProfile); window.clearTimeout(timeout); };
+  }, [useDashboardProfile, slug]);
   const [isSaving, setIsSaving] = useState(false);
   const [berthaActiveTab, setBerthaActiveTab] = useState("bio");
   const [isProfileImageBroken, setIsProfileImageBroken] = useState(false);
@@ -205,11 +212,12 @@ export default function Profile() {
     profileData: fetchedProfile,
     error,
     isLoading,
-  } = useGetPublicProfile(isPreview ? null : slug);
+  } = useGetPublicProfile(isPreview || (useDashboardProfile && (dashboardProfile || !previewFallback)) ? null : slug);
   const [showReviewForm, setShowReviewForm] = useState(false);
   const [designTheme, setDesignTheme] = useState(DEFAULT_DESIGN_THEME);
 
-  const profileData = isPreview ? DUMMY_PROFILE : fetchedProfile;
+  const profileData = isPreview ? DUMMY_PROFILE : dashboardProfile || fetchedProfile;
+  const waitingForDashboard = useDashboardProfile && !dashboardProfile && !previewFallback;
   
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -345,7 +353,7 @@ export default function Profile() {
     );
   }
 
-  if (isLoading && !profileData && !isPreview) {
+  if ((isLoading || waitingForDashboard) && !profileData && !isPreview) {
     return (
       <div className="min-h-screen bg-white text-black font-sans">
         <div className="fixed inset-0 overflow-hidden pointer-events-none">
@@ -549,6 +557,7 @@ export default function Profile() {
     organization,
     organization_slogan,
     company_logo: organizationLogo,
+    cover_image: profileData?.show_cover_photo !== false ? profileData?.cover_image : null,
     profile_image,
     phone_number,
     phone_numbers: phoneNumbers,
@@ -644,17 +653,8 @@ export default function Profile() {
       )} */}
 
       {/* ── New themes ───────────────────────────────────────────────────────── */}
-      {designTheme === "classic-gradient" && (
-        <ClassicGradientComponent {...newThemeProps} />
-      )}
-      {designTheme === "modern-dark" && (
-        <ModernDarkComponent {...newThemeProps} />
-      )}
       {designTheme === "glassmorphism" && (
         <GlassmorphismComponent {...newThemeProps} />
-      )}
-      {designTheme === "creative-curve" && (
-        <CreativeCurveComponent {...newThemeProps} />
       )}
       {designTheme === "neon-lime" && (
         <NeonLimeComponent {...newThemeProps} />
@@ -663,9 +663,7 @@ export default function Profile() {
         <ReferenceCollection variant={designTheme} {...newThemeProps} />
       )}
 
-      {!SUPPORTED_PROFILE_DESIGNS.includes(designTheme) && (
-        <ModernDarkComponent {...newThemeProps} />
-      )}
+      {IMPORTED_DESIGNS.includes(designTheme) && <ImportedCard design={designTheme} data={profileData} onSave={handleAddToContact} qrValue={typeof window !== "undefined" ? `${window.location.origin}/${encodeURIComponent(profileData?.username || slug)}` : profileQrUrl} showQr={isDashboardPreview && searchParams?.has("qr") ? searchParams.get("qr") === "1" : profileData?.settings?.show_qr_on_card !== false} />}
 
       {/* ── Endorsement modal ────────────────────────────────────────────────── */}
       <AnimatePresence>

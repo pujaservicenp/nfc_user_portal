@@ -106,6 +106,7 @@ export default function Dashboard() {
                 updateSettings={updateSettings}
                 isUpdating={isUpdating}
                 profileData={profileData}
+                nodes={nodesLoading ? undefined : nodes}
               />
             )}
             {activeTab === "links" && <LinksTab nodes={nodes} nodesLoading={nodesLoading} isDeletingNode={isDeletingNode} openNodeDropdown={openNodeDropdown} setOpenNodeDropdown={setOpenNodeDropdown} handleEditNode={handleEditNode} handleDeleteNode={handleDeleteNode} setIsAddModalOpen={setIsAddModalOpen} />}

@@ -28,6 +28,7 @@ export const GlassmorphismComponent = ({
   organization,
   organization_slogan,
   company_logo,
+  cover_image,
   profile_image,
   phone_number,
   phone_numbers,
@@ -124,6 +125,8 @@ export const GlassmorphismComponent = ({
               <span key={i} className="h-[3px] w-[3px] rounded-full bg-white" />
             ))}
           </div>
+
+          {cover_image && <><ProfileImage src={cover_image} alt="" className="absolute inset-0 h-full w-full object-cover" /><div className="pointer-events-none absolute inset-0 bg-white/20" /></>}
 
           {company_logo && (
             <div className="absolute left-4 top-4 z-20">

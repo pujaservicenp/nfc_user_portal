@@ -5,7 +5,7 @@ import { axiosInstance } from "@/src/api/axios";
 import { toast } from "sonner";
 import { useChangeUsername, useGetPhones, useCreatePhone, useUpdatePhone, useDeletePhone } from "@/src/api/profile";
 
-import { resolveImage, resolveOrganizationLogo } from "./utils";
+import { resolveImage, resolveOrganizationLogo, resolveCoverImage } from "./utils";
 import { PrimaryIdentitySection } from "./PrimaryIdentitySection";
 import { ProfileURLSection } from "./ProfileURLSection";
 import { ImageUploadSection } from "./ImageUploadSection";
@@ -20,6 +20,12 @@ export default function ProfileTab({ profileData, mutateProfile, updateProfile, 
   const [avatarFile, setAvatarFile] = useState(null);
   const [avatarPreview, setAvatarPreview] = useState(null);
   const [companyLogoFile, setCompanyLogoFile] = useState(null);
+  const [coverFile, setCoverFile] = useState(null);
+  const [coverPreview, setCoverPreview] = useState(null);
+  const [removeCover, setRemoveCover] = useState(false);
+  const [showCover, setShowCover] = useState(true);
+  const coverInputRef = useRef(null);
+  useEffect(() => () => { if (coverPreview?.startsWith("blob:")) URL.revokeObjectURL(coverPreview); }, [coverPreview]);
   const [companyLogoPreview, setCompanyLogoPreview] = useState(null);
   const [uploadingAvatar, setUploadingAvatar] = useState(false);
   const [uploadingCompanyLogo, setUploadingCompanyLogo] = useState(false);
@@ -58,6 +64,8 @@ export default function ProfileTab({ profileData, mutateProfile, updateProfile, 
       });
       setAvatarPreview(resolveImage(profileData));
       setCompanyLogoPreview(resolveOrganizationLogo(profileData));
+      setCoverPreview(resolveCoverImage(profileData));
+      setShowCover(profileData.show_cover_photo !== false);
       setNewUsername(profileData.slug || profileData.username || "");
     }
   }, [profileData]);
@@ -92,6 +100,23 @@ export default function ProfileTab({ profileData, mutateProfile, updateProfile, 
     if (file.size > 5 * 1024 * 1024)    { toast.error("Image size should be less than 5MB"); return; }
     setCompanyLogoFile(file);
     setCompanyLogoPreview(URL.createObjectURL(file));
+  };
+
+  const handleCoverChange = (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    if (!["image/jpeg", "image/png", "image/gif", "image/webp"].includes(file.type)) { toast.error("Choose a JPG, PNG, GIF, or WebP image"); return; }
+    if (file.size > 5 * 1024 * 1024) { toast.error("Image size should be less than 5MB"); return; }
+    setCoverFile(file);
+    setCoverPreview(URL.createObjectURL(file));
+    setRemoveCover(false);
+  };
+
+  const handleRemoveCover = () => {
+    setCoverFile(null);
+    setCoverPreview(null);
+    setRemoveCover(true);
   };
 
   const toBase64 = (file) => new Promise((res, rej) => {
@@ -162,7 +187,11 @@ export default function ProfileTab({ profileData, mutateProfile, updateProfile, 
     setIsSaving(true);
 
     try {
+      const coverPayload = coverFile ? await toBase64(coverFile) : removeCover ? null : undefined;
+      if (typeof coverPayload === "string" && coverPayload.length > 5242880) throw new Error("Cover photo is too large. Choose a smaller image.");
       await updateProfile({
+        ...(coverPayload !== undefined ? { cover_image: coverPayload } : {}),
+        show_cover_photo: showCover,
         name: formValues.name,
         email: formValues.email,
         executive_title: formValues.executive_title,
@@ -186,6 +215,8 @@ export default function ProfileTab({ profileData, mutateProfile, updateProfile, 
         if (!logo) return;
       }
 
+      setCoverFile(null);
+      setRemoveCover(false);
       toast.success("Profile updated", { description: "Your changes have been saved successfully." });
       mutateProfile();
     } catch (error) {
@@ -213,6 +244,10 @@ export default function ProfileTab({ profileData, mutateProfile, updateProfile, 
     setAvatarFile(null);
     setCompanyLogoPreview(resolveOrganizationLogo(profileData));
     setCompanyLogoFile(null);
+    setCoverPreview(resolveCoverImage(profileData));
+    setCoverFile(null);
+    setRemoveCover(false);
+    setShowCover(profileData?.show_cover_photo !== false);
   };
 
   const handleUsernameChange = async (e) => {
@@ -324,6 +359,12 @@ export default function ProfileTab({ profileData, mutateProfile, updateProfile, 
         {/* Right Column - Images */}
         <ImageUploadSection 
           avatarPreview={avatarPreview}
+          coverPreview={coverPreview}
+          coverInputRef={coverInputRef}
+          showCover={showCover}
+          setShowCover={setShowCover}
+          handleCoverChange={handleCoverChange}
+          handleRemoveCover={handleRemoveCover}
           companyLogoPreview={companyLogoPreview}
           fileInputRef={fileInputRef}
           companyLogoInputRef={companyLogoInputRef}

@@ -111,6 +111,8 @@ const profileUpdater = async (url, { arg: data }) => {
       "address",
       "professional_narrative",
       "profile_image",
+      "cover_image",
+      "show_cover_photo",
       "organization_logo",
       "company_logo",
       "whatsapp_number",
@@ -206,14 +208,16 @@ export const useGetPublicProfile = (id) => {
     id ? endpoints.publicProfile(id) : null,
     publicProfileFetcher,
     {
-      // Use a short client-side dedupe window so repeated NFC opens
-      // within a minute render instantly from cache and don't refetch.
-      revalidateOnFocus: true,
-      refreshInterval: 30000,
-      dedupingInterval: 1000,
-      focusThrottleInterval: 1000,
+      revalidateOnFocus: false,
+      revalidateOnReconnect: false,
+      refreshInterval: 0,
+      dedupingInterval: 60000,
       errorRetryInterval: 10000,
-      errorRetryCount: 2,
+      errorRetryCount: 1,
+      onErrorRetry: (error, key, config, revalidate, { retryCount }) => {
+        if ((error.status >= 400 && error.status < 500) || retryCount > 1) return;
+        setTimeout(() => revalidate({ retryCount }), config.errorRetryInterval);
+      },
     }
   );
   

@@ -188,3 +188,40 @@
         border-radius: 9999px;
     }
 }
+/* Font fallbacks used by imported card templates. */
+.font-mono-tabular { font-family: ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.font-serif-luxury, .font-serif-editorial, .font-serif-warm { font-family: Georgia, serif; }
+.font-geometric { font-family: var(--font-outfit), sans-serif; }
+
+/* Imported cards fill small screens and use the same framed width as older cards. */
+.imported-card-page {
+    position: relative;
+    min-height: 100vh;
+    min-height: 100dvh;
+    width: 100%;
+}
+.imported-card-frame {
+    width: 100%;
+    min-width: 0;
+    min-height: 100vh;
+    min-height: 100dvh;
+    overflow: hidden;
+}
+.imported-card-frame > div { min-height: inherit; }
+.imported-card-frame h1,
+.imported-card-frame h2,
+.imported-card-frame h3,
+.imported-card-frame p { overflow-wrap: anywhere; }
+.imported-card-frame a,
+.imported-card-frame button { min-width: 0; }
+@media (min-width: 640px) {
+    .imported-card-page { padding: 16px; }
+    .imported-card-frame {
+        max-width: 390px;
+        min-height: 0;
+        margin: 0 auto;
+        border: 1px solid rgba(255, 255, 255, .65);
+        border-radius: 28px;
+        box-shadow: 0 16px 42px rgba(15, 23, 42, .18);
+    }
+}

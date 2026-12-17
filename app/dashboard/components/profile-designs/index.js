@@ -4,9 +4,6 @@
 // import { SOPHIA_WAVE_DESIGN } from "./sophiaWaveDesign";
 // import { PROFESSIONAL_WAVE_DESIGN } from "./professionalWaveDesign";
 import { MINIMAL_BLACK_DESIGN } from "./minimalBlackDesign";
-import { CLASSIC_GRADIENT_DESIGN } from "./classicGradient";
-import { MODERN_DARK_DESIGN } from "./ModernDarkDesign";
-import { CREATIVE_CURVE_DESIGN } from "./creativeCurveDesign";
 import {GLASSMORPHISM_DESIGN} from "./glassMorphismDesign";
 import { NEON_LIME_DESIGN } from "./neonLimeDesign";
 import { REFERENCE_COLLECTION } from "./referenceCollection";
@@ -19,12 +16,20 @@ const BASE_PROFILE_DESIGNS = [
   // BERTHA_CLASSIC_DESIGN,
   // PROFESSIONAL_WAVE_DESIGN,
   // MINIMAL_BLACK_DESIGN,
-  CLASSIC_GRADIENT_DESIGN,
-  MODERN_DARK_DESIGN,
-  CREATIVE_CURVE_DESIGN,
   GLASSMORPHISM_DESIGN,
   NEON_LIME_DESIGN,
   ...REFERENCE_COLLECTION,
+  { id: "executive-dark", name: "Executive Dark", description: "Card template", layout: "executive-dark" },
+  { id: "luxury-black-gold", name: "Luxury Black & Gold", description: "Card template", layout: "luxury-black-gold" },
+  { id: "digital-identity", name: "Digital Identity", description: "Card template", layout: "digital-identity" },
+  { id: "futuristic-interface", name: "Futuristic Interface", description: "Card template", layout: "futuristic-interface" },
+  { id: "abstract-geometry", name: "Abstract Geometry", description: "Card template", layout: "abstract-geometry" },
+  { id: "portfolio-showcase", name: "Portfolio Showcase", description: "Card template", layout: "portfolio-showcase" },
+  { id: "vibrant-gradient", name: "Vibrant Gradient", description: "Card template", layout: "vibrant-gradient" },
+  { id: "scandinavian-minimal", name: "Scandinavian Minimal", description: "Card template", layout: "scandinavian-minimal" },
+  { id: "soft-pastel", name: "Soft Pastel", description: "Card template", layout: "soft-pastel" },
+  { id: "modern-monochrome", name: "Modern Monochrome", description: "Card template", layout: "modern-monochrome" },
+  { id: "elegant-beige", name: "Elegant Beige", description: "Card template", layout: "elegant-beige" },
 
 
 ];

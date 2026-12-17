@@ -2,7 +2,7 @@ import { Plus, Loader2 } from "lucide-react";
 import { DefaultAvatar } from "./DefaultAvatar";
 import { MOCK_USER } from "@/lib/constants";
 
-export function ImageUploadSection({ avatarPreview, companyLogoPreview, fileInputRef, companyLogoInputRef, uploadingAvatar, uploadingCompanyLogo, handleAvatarChange, handleCompanyLogoChange }) {
+export function ImageUploadSection({ coverPreview, coverInputRef, showCover, setShowCover, handleCoverChange, handleRemoveCover, avatarPreview, companyLogoPreview, fileInputRef, companyLogoInputRef, uploadingAvatar, uploadingCompanyLogo, handleAvatarChange, handleCompanyLogoChange }) {
   return (
     <div className="space-y-6">
       
@@ -53,6 +53,20 @@ export function ImageUploadSection({ avatarPreview, companyLogoPreview, fileInpu
           </div>
           <input ref={fileInputRef} type="file" accept="image/*" onChange={handleAvatarChange} className="hidden" />
         </button>
+      </div>
+
+      {/* Cover Photo */}
+      <div className="space-y-3">
+        <div><h4 className="text-[10px] font-black uppercase tracking-[0.2em] t-muted mb-1">Cover Photo</h4><p className="text-xs t-secondary">Appears behind your photo in Ocean Glow, Glassmorphism, Executive Dark and Portfolio Showcase.</p></div>
+        <button type="button" onClick={() => coverInputRef.current?.click()} className="relative flex aspect-[2/1] w-full items-center justify-center overflow-hidden rounded-[22px] border-2 border-dashed bg-slate-50 text-sm font-semibold t-secondary" style={{ borderColor: "var(--border-base)" }}>
+          {coverPreview ? <img src={coverPreview} alt="Cover photo preview" className="h-full w-full object-cover" /> : <span className="flex items-center gap-2"><Plus className="h-5 w-5" />Add Cover Photo</span>}
+        </button>
+        <input ref={coverInputRef} type="file" accept="image/jpeg,image/png,image/gif,image/webp" onChange={handleCoverChange} className="hidden" />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <label className="flex items-center gap-2 text-sm t-secondary"><input type="checkbox" checked={showCover} onChange={event => setShowCover(event.target.checked)} />Show cover photo</label>
+          {coverPreview && <button type="button" onClick={handleRemoveCover} className="text-xs font-semibold text-red-700">Remove photo</button>}
+        </div>
+        <p className="text-xs t-muted">Changes take effect when you save your profile.</p>
       </div>
 
       {/* Company Logo */}
